@@ -1,0 +1,276 @@
+import { useState, type ReactNode } from 'react'
+import { Link, Route, Routes, useNavigate } from 'react-router-dom'
+
+type IconName = 'arrow' | 'bell' | 'calendar' | 'chart' | 'check' | 'clock' | 'close' | 'heart' | 'menu' | 'message' | 'phone' | 'pin' | 'search' | 'shield' | 'spark' | 'users'
+
+function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+  const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
+  const paths: Record<IconName, ReactNode> = {
+    arrow: <><path d="M5 12h13" /><path d="m13 6 6 6-6 6" /></>,
+    bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></>,
+    calendar: <><rect x="3" y="4" width="18" height="17" rx="3" /><path d="M16 2v4M8 2v4M3 10h18" /></>,
+    chart: <><path d="M4 19V5M4 19h17" /><path d="m7 15 3-4 3 2 5-7" /></>,
+    check: <path d="m5 12 4 4L19 6" />,
+    clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    close: <><path d="m6 6 12 12M18 6 6 18" /></>,
+    heart: <><path d="M3 12h4l2-6 4 12 2-6h6" /></>,
+    menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
+    message: <path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.7 8.7 0 0 1-4-.9L4 20l1.1-3.5A7.4 7.4 0 0 1 4 12a7.6 7.6 0 0 1 8-7.5 7.6 7.6 0 0 1 8 7Z" />,
+    phone: <><path d="M6.5 3.5 9 8l-2.5 2a14 14 0 0 0 7.5 7.5l2-2.5 4.5 2.5-1 3c-.4 1.2-1.7 1.8-2.9 1.4A18.5 18.5 0 0 1 2.6 6.4C2.2 5.2 2.8 3.9 4 3.5l2.5-1Z" /></>,
+    pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+    search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+    shield: <><path d="M12 3 20 6v5c0 5-3.2 8.3-8 10-4.8-1.7-8-5-8-10V6l8-3Z" /><path d="m8.5 12 2.2 2.2 4.8-5" /></>,
+    spark: <><path d="m12 2 1.3 6.7L20 10l-6.7 1.3L12 18l-1.3-6.7L4 10l6.7-1.3L12 2Z" /><path d="m19 16 .5 2.5L22 19l-2.5.5L19 22l-.5-2.5L16 19l2.5-.5L19 16Z" /></>,
+    users: <><circle cx="9" cy="8" r="3" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M15.5 5.5a3 3 0 0 1 0 5.8M17 14a5.2 5.2 0 0 1 4.5 5" /></>,
+  }
+  return <svg {...common}>{paths[name]}</svg>
+}
+
+function Mark({ compact = false }: { compact?: boolean }) {
+  return <span className={`brand-mark ${compact ? 'brand-mark--compact' : ''}`}><span className="brand-mark__icon"><Icon name="heart" size={compact ? 19 : 24} /></span>{!compact && <span className="brand-mark__word">Serial<span>Koi</span><small>সিরিয়াল কই</small></span>}</span>
+}
+
+function Button({ children, variant = 'primary', href = '#book', to, icon }: { children: ReactNode; variant?: 'primary' | 'ghost' | 'white'; href?: string; to?: string; icon?: IconName }) {
+  const content = <>{children}{icon && <Icon name={icon} size={17} />}</>
+  return to ? <Link className={`button button--${variant}`} to={to}>{content}</Link> : <a className={`button button--${variant}`} href={href}>{content}</a>
+}
+
+function ImageOrFallback({ src, alt, className = '' }: { src: string; alt: string; className?: string }) {
+  return <img className={className} src={src} alt={alt} onError={(event) => { event.currentTarget.style.display = 'none' }} />
+}
+
+function Header() {
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+  return <header className="site-header"><div className="container nav-wrap"><a className="brand-link" href="#top" onClick={close} aria-label="SerialKoi home"><Mark /></a><button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}><Icon name={open ? 'close' : 'menu'} size={23} /></button><nav className={`main-nav ${open ? 'main-nav--open' : ''}`}><a href="#top" onClick={close}>Home</a><a href="#how-it-works" onClick={close}>How It Works</a><Link to="/chambers" onClick={close}>For Chambers</Link><a href="#features" onClick={close}>Features</a><a href="#contact" onClick={close}>Contact</a><Link className="nav-login" to="/login" onClick={close}>Login</Link><Button to="/book" icon="arrow">Book a Serial</Button></nav></div></header>
+}
+
+function Hero() {
+  return <section className="hero" id="top"><div className="hero-grid container"><div className="hero-copy reveal reveal--left"><div className="eyebrow"><span className="eyebrow-dot" /> Smarter care starts here</div><h1>Skip the <span>Waiting Room.</span></h1><p className="hero-lead">Book your doctor's serial, track the live queue, and leave home when your turn is close.</p><div className="hero-actions"><Button to="/book" icon="arrow">Book a Serial</Button><Button to="/chambers" variant="ghost">For Chambers</Button></div><div className="hero-proof"><span><i><Icon name="check" size={13} /></i>No app needed</span><span><i><Icon name="check" size={13} /></i>Live queue updates</span><span><i><Icon name="check" size={13} /></i>SMS alerts</span></div></div><div className="hero-visual reveal reveal--right"><div className="hero-orbit hero-orbit--one" /><div className="hero-orbit hero-orbit--two" /><div className="doctor-backdrop"><span>SerialKoi</span></div><ImageOrFallback src="/image1.png" alt="Doctor using a tablet" className="doctor-image" /><div className="doctor-caption"><span className="status-dot" /> Available for consultation <small>Today, 9:00 AM – 6:00 PM</small></div><QueueCard /><div className="hero-float hero-float--top"><span className="float-icon"><Icon name="shield" size={17} /></span><strong>Trusted by 2,400+</strong><small>patients this month</small></div><div className="hero-float hero-float--bottom"><span className="live-wave"><i /><i /><i /><i /></span><strong>Queue is moving live</strong></div></div></div><div className="hero-swoosh" /></section>
+}
+
+function QueueCard() {
+  return <div className="queue-card"><div className="queue-card__head"><div className="doctor-mini"><span>FR</span><div><strong>Dr. Farhana Rahman</strong><small>Medicine Specialist</small></div></div><span className="live-pill"><i /> Live</span></div><div className="queue-card__now"><span>NOW SERVING</span><strong>#08</strong><div className="queue-progress"><i /></div></div><div className="queue-card__details"><div><small>Your serial</small><strong>#12</strong></div><div><small>Patients ahead</small><strong>03</strong></div><div><small>Est. wait</small><strong>~10 <em>min</em></strong></div></div><div className="queue-card__foot"><span className="pulse-dot" /> Queue is moving live <span className="arrow-mini">↗</span></div></div>
+}
+
+function BenefitsBar() {
+  const benefits = [['calendar', 'Book from anywhere', 'Choose a date that works for you'], ['chart', 'Real-time queue tracking', 'Know exactly when to leave'], ['message', 'SMS before your turn', 'Never miss your consultation']]
+  return <section className="benefits"><div className="container benefits-grid">{benefits.map(([icon, title, copy]) => <div className="benefit" key={title}><span className="benefit-icon"><Icon name={icon as IconName} size={22} /></span><div><strong>{title}</strong><small>{copy}</small></div></div>)}</div></section>
+}
+
+const steps = [['01', 'Book a serial', 'Find your doctor and choose a convenient date.', 'calendar'], ['02', 'Track your position', 'Watch the live queue from wherever you are.', 'chart'], ['03', 'Get an SMS alert', 'We will remind you before your turn arrives.', 'message'], ['04', 'Visit near your turn', 'Arrive relaxed, right when your doctor is ready.', 'pin']] as const
+
+function SectionIntro({ kicker, title, copy, centered = false }: { kicker: string; title: ReactNode; copy: string; centered?: boolean }) {
+  return <div className={`section-intro ${centered ? 'section-intro--centered' : ''}`}><div className="eyebrow"><span className="eyebrow-dot" /> {kicker}</div><h2>{title}</h2><p>{copy}</p></div>
+}
+
+function HowItWorks() {
+  return <section className="section how-section" id="how-it-works"><div className="container"><SectionIntro centered kicker="How SerialKoi works" title={<>A simpler visit, from <span>booking to consultation</span></>} copy="Everything you need for a calmer, more predictable doctor visit — in four simple steps." /><div className="steps-grid">{steps.map(([number, title, copy, icon], index) => <div className="step-wrap" key={number}><article className="step-card reveal" style={{ '--delay': `${index * 100}ms` } as React.CSSProperties}><div className="step-card__visual"><ImageOrFallback src="/image2.png" alt="" className="step-image" /><div className="step-number">{number}</div><span className="step-art"><Icon name={icon} size={31} /></span><span className="step-spark">✦</span></div><h3>{title}</h3><p>{copy}</p></article>{index < steps.length - 1 && <span className="step-arrow"><Icon name="arrow" size={19} /></span>}</div>)}</div></div></section>
+}
+
+function Chambers() {
+  return <section className="section chambers-section" id="chambers"><div className="container chambers-grid"><div className="chambers-copy reveal reveal--left"><div className="eyebrow"><span className="eyebrow-dot" /> Built for busy chambers</div><h2>Less waiting for patients.<br /><span>Easier days for chambers.</span></h2><p>SerialKoi moves your serial list from a notebook to a shared live queue — so patients know their position and assistants can manage the queue easily.</p><div className="chamber-list"><span><i><Icon name="check" size={14} /></i>Simple assistant controls</span><span><i><Icon name="check" size={14} /></i>One shared queue, always updated</span><span><i><Icon name="check" size={14} /></i>Clear reports at a glance</span></div><a className="text-link" href="#contact">Explore SerialKoi for chambers <Icon name="arrow" size={17} /></a></div><DashboardPreview /></div></section>
+}
+
+function DashboardPreview() {
+  return <div className="dashboard-wrap reveal reveal--right"><div className="dashboard-glow" /><div className="dashboard-window"><div className="dashboard-sidebar"><Mark compact /><div className="side-links"><span className="is-active"><Icon name="users" size={15} /> Queue</span><span><Icon name="calendar" size={15} /> Schedule</span><span><Icon name="chart" size={15} /> Reports</span><span><Icon name="shield" size={15} /> Settings</span></div><div className="side-profile"><span>FA</span><small>Farhana's chamber</small></div></div><div className="dashboard-main"><div className="dash-top"><div><small>Tuesday, June 18, 2025</small><strong>Good morning, Farhana <span>✦</span></strong></div><span className="dash-avatar">FR</span></div><div className="dash-title"><div><h3>Today's queue <span className="dash-live">● Live</span></h3><small>23 patients scheduled</small></div><button>+ Add patient</button></div><div className="dash-stats"><span><small>Now serving</small><strong>#08</strong><em>On time</em></span><span><small>Waiting</small><strong>14</strong><em>patients</em></span><span><small>Completed</small><strong>07</strong><em>today</em></span></div><div className="patient-table"><div className="table-row table-head"><span>Serial</span><span>Patient</span><span>Status</span><span /></div><div className="table-row is-serving"><span>#08</span><span><i className="table-avatar">SA</i> Salma Akter</span><span><b className="tag tag--serving">Serving</b></span><span>•••</span></div><div className="table-row"><span>#09</span><span><i className="table-avatar table-avatar--blue">RH</i> Rahim Hossain</span><span><b className="tag">Waiting</b></span><span>•••</span></div><div className="table-row"><span>#10</span><span><i className="table-avatar table-avatar--purple">NK</i> Nusrat Karim</span><span><b className="tag">Waiting</b></span><span>•••</span></div><div className="table-row table-row--muted"><span>#11</span><span><i className="table-avatar table-avatar--yellow">MA</i> Mahmud Alam</span><span><b className="tag">Waiting</b></span><span>•••</span></div></div><div className="dash-actions"><button className="call-next"><Icon name="arrow" size={15} /> Call next</button><button>Mark absent</button><button>Delay patient</button></div></div></div><div className="dashboard-image-layer"><ImageOrFallback src="/image3.png" alt="SerialKoi dashboard preview" /></div></div>
+}
+
+const features = [['calendar', 'Online Serial Booking', 'Let patients choose a time that fits their day.'], ['chart', 'Live Queue Tracker', 'A clear, real-time view of what is happening now.'], ['bell', 'SMS Notifications', 'Helpful reminders that keep every visit on track.'], ['phone', 'Walk-in & Phone Entry', 'Add patients in seconds, without slowing down.'], ['spark', 'Reports Dashboard', 'See patterns, improve flow, and plan ahead.']] as const
+
+function Features() {
+  return <section className="section features-section" id="features"><div className="container"><SectionIntro centered kicker="Everything in one flow" title={<>A better queue for <span>everyone.</span></>} copy="Thoughtful tools for patients, assistants, and doctors — designed to make the day feel lighter." /><div className="features-grid">{features.map(([icon, title, copy], index) => <article className="feature-card reveal" style={{ '--delay': `${index * 80}ms` } as React.CSSProperties} key={title}><span className={`feature-icon feature-icon--${index + 1}`}><Icon name={icon} size={24} /></span><h3>{title}</h3><p>{copy}</p><a href="#contact" aria-label={`Learn more about ${title}`}><Icon name="arrow" size={18} /></a></article>)}</div></div></section>
+}
+
+function BenefitsStrip() {
+  return <section className="benefits-strip"><div className="container benefits-strip__inner"><span className="strip-leaf">✦</span><strong>Made for calmer care days</strong><div><span><Icon name="clock" size={17} /> 24/7 booking access</span><span><Icon name="users" size={17} /> One shared live queue</span><span><Icon name="spark" size={17} /> Simple assistant controls</span></div></div></section>
+}
+
+function FinalCta() {
+  return <section className="cta-section" id="book"><div className="cta-bg-grid" /><div className="container cta-content"><div className="cta-kicker"><Icon name="heart" size={18} /> Better visits begin before you arrive</div><h2>Your time matters.<br /><span>Your turn, made clear.</span></h2><p>Book your next doctor's serial in less than a minute.</p><Button to="/book" variant="white" icon="arrow">Book a Serial</Button></div><div className="cta-orb cta-orb--one" /><div className="cta-orb cta-orb--two" /></section>
+}
+
+function Footer() {
+  return <footer className="site-footer" id="contact"><div className="container"><div className="footer-top"><div className="footer-brand"><a href="#top"><Mark /></a><p>A smarter queue.<br />A healthier community.</p></div><div className="footer-links"><div><strong>Explore</strong><a href="#how-it-works">How it works</a><a href="#features">Features</a><a href="#chambers">For chambers</a></div><div><strong>Support</strong><a href="#contact">Help center</a><a href="#contact">Contact us</a><a href="#login">Log in</a></div><div className="footer-social"><strong>Stay connected</strong><div><a href="#contact" aria-label="Facebook">f</a><a href="#contact" aria-label="Instagram">◎</a><a href="#contact" aria-label="LinkedIn">in</a><a href="#contact" aria-label="Email"><Icon name="message" size={16} /></a></div></div></div></div><div className="footer-bottom"><span>© 2025 SerialKoi. All rights reserved.</span><span>Made with <span className="footer-heart">♥</span> for a healthier community</span></div></div></footer>
+}
+
+function ChambersPage() {
+  const [submitted, setSubmitted] = useState(false)
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSubmitted(true)
+  }
+
+  return <main className="chambers-page"><header className="chambers-header"><div className="container chambers-header__inner"><Link to="/" aria-label="SerialKoi home"><Mark /></Link><div><Link className="chambers-header__back" to="/"><Icon name="arrow" size={15} /> Back to home</Link><Link className="chambers-header__login" to="/login">Log in</Link></div></div></header><section className="chambers-hero"><div className="container chambers-hero__grid"><div className="chambers-hero__copy reveal reveal--left"><div className="eyebrow"><span className="eyebrow-dot" /> For modern chambers</div><h1>Less waiting.<br /><span>More care.</span></h1><p>Give your patients a clear live queue and give your assistant a calmer way to run the day.</p><div className="chambers-hero__actions"><a className="button button--white" href="#get-started">Set up your chamber <Icon name="arrow" size={17} /></a><a className="chambers-hero__link" href="#features">See how it works <Icon name="arrow" size={15} /></a></div><div className="chambers-hero__proof"><span><Icon name="check" size={14} /> Quick setup</span><span><Icon name="check" size={14} /> No hardware needed</span></div></div><div className="chambers-hero__dashboard reveal reveal--right"><DashboardPreview /></div></div></section><section className="chamber-value" id="features"><div className="container"><div className="section-intro section-intro--centered"><div className="eyebrow"><span className="eyebrow-dot" /> One calmer workflow</div><h2>Everything your chamber needs to <span>flow better.</span></h2><p>SerialKoi helps every person in the chamber see the same queue, at the same time.</p></div><div className="chamber-value__grid"><article><span><Icon name="users" size={23} /></span><h3>One shared queue</h3><p>Patients, assistants, and doctors work from one clear source of truth.</p></article><article><span><Icon name="clock" size={23} /></span><h3>Simple daily controls</h3><p>Call next, mark absent, re-insert, and handle delays in a few clicks.</p></article><article><span><Icon name="chart" size={23} /></span><h3>Useful visibility</h3><p>Understand your flow with lightweight reports and daily snapshots.</p></article></div></div></section><section className="chamber-start" id="get-started"><div className="container chamber-start__grid"><div className="chamber-start__copy"><div className="eyebrow"><span className="eyebrow-dot" /> Get started with SerialKoi</div><h2>Ready for an easier <span>chamber day?</span></h2><p>Tell us a little about your chamber. This demo form is ready for the future onboarding flow.</p><div className="chamber-start__steps"><span><b>01</b> Share your details</span><span><b>02</b> Set up your sessions</span><span><b>03</b> Start your live queue</span></div></div><div className="chamber-form-card">{submitted ? <div className="chamber-form-success"><span className="success-icon"><Icon name="check" size={28} /></span><h3>Thanks — we received it.</h3><p>Your chamber setup request is saved as a demo. We will follow up with the next setup steps.</p><button className="button button--ghost" onClick={() => setSubmitted(false)}>Submit another request</button></div> : <form onSubmit={submit}><h3>Register your chamber</h3><p>Start with the basics. You can add schedules and doctors later.</p><label>Chamber name<input placeholder="e.g. Rahman Medical Centre" required /></label><label>Owner or assistant name<input placeholder="Your full name" required /></label><div className="chamber-form__row"><label>Phone number<input placeholder="+880 1XXX-XXXXXX" required /></label><label>Email address<input type="email" placeholder="you@example.com" required /></label></div><button className="booking-submit" type="submit">Request setup <Icon name="arrow" size={17} /></button></form>}</div></div></section><footer className="chambers-footer"><div className="container"><Mark /><span>© 2025 SerialKoi · A smarter queue for healthier communities.</span></div></footer></main>
+}
+
+type BookingDoctor = { id: string; initials: string; name: string; category: string; categoryLabel: string; specialty: string; location: string; color: string; availability: Record<number, string[]> }
+
+const bookingDoctors: BookingDoctor[] = [
+  { id: 'farhana', initials: 'FR', name: 'Dr. Farhana Rahman', category: 'medicine', categoryLabel: 'Medicine', specialty: 'Medicine Specialist', location: 'Dhanmondi Medical Centre', color: 'teal', availability: { 0: ['09:00 AM', '10:30 AM', '03:30 PM'], 1: ['09:00 AM', '12:00 PM'], 2: ['10:30 AM', '03:30 PM'], 3: ['09:00 AM', '12:00 PM'], 4: ['10:30 AM'], 5: ['09:00 AM', '03:30 PM'], 6: ['12:00 PM'] } },
+  { id: 'sadia', initials: 'SA', name: 'Dr. Sadia Ahmed', category: 'specialist', categoryLabel: 'Child health', specialty: 'Child Specialist', location: 'Uttara Care Hospital', color: 'purple', availability: { 0: ['09:30 AM', '11:00 AM'], 1: ['02:00 PM', '05:00 PM'], 2: ['09:30 AM'], 3: ['11:00 AM', '02:00 PM'], 4: ['05:00 PM'], 5: ['09:30 AM', '02:00 PM'], 6: ['11:00 AM'] } },
+  { id: 'tahmid', initials: 'TH', name: 'Dr. Tahmid Hasan', category: 'specialist', categoryLabel: 'Heart', specialty: 'Cardiology', location: 'Banani Heart Clinic', color: 'blue', availability: { 0: ['10:00 AM', '01:00 PM'], 1: ['04:00 PM', '06:30 PM'], 2: ['10:00 AM'], 3: ['01:00 PM', '04:00 PM'], 4: ['06:30 PM'], 5: ['10:00 AM', '04:00 PM'], 6: ['01:00 PM'] } },
+  { id: 'nabila', initials: 'NK', name: 'Dr. Nabila Karim', category: 'specialist', categoryLabel: 'Skin', specialty: 'Dermatology', location: 'Gulshan Skin Clinic', color: 'coral', availability: { 0: ['11:00 AM', '02:30 PM'], 1: ['09:30 AM'], 2: ['11:00 AM', '05:00 PM'], 3: ['02:30 PM'], 4: ['09:30 AM', '11:00 AM'], 5: ['05:00 PM'], 6: ['02:30 PM'] } },
+  { id: 'arif', initials: 'AC', name: 'Dr. Arif Chowdhury', category: 'specialist', categoryLabel: 'Bone & joint', specialty: 'Orthopedics', location: 'Mirpur Bone & Joint Centre', color: 'orange', availability: { 0: ['08:30 AM', '04:30 PM'], 1: ['11:30 AM'], 2: ['08:30 AM', '04:30 PM'], 3: ['11:30 AM', '06:00 PM'], 4: ['08:30 AM'], 5: ['04:30 PM'], 6: ['11:30 AM'] } },
+  { id: 'maliha', initials: 'MS', name: 'Dr. Maliha Sultana', category: 'specialist', categoryLabel: 'Women’s health', specialty: 'Gynecology', location: 'Mohammadpur Women’s Care', color: 'rose', availability: { 0: ['01:30 PM', '05:30 PM'], 1: ['10:00 AM'], 2: ['01:30 PM'], 3: ['05:30 PM'], 4: ['10:00 AM', '01:30 PM'], 5: ['05:30 PM'], 6: ['10:00 AM'] } },
+]
+
+function BookingPage() {
+  const [selectedDoctor, setSelectedDoctor] = useState(bookingDoctors[0].id)
+  const [doctorCategory, setDoctorCategory] = useState('all')
+  const [selectedDate, setSelectedDate] = useState(0)
+  const [selectedTime, setSelectedTimeState] = useState(bookingDoctors[0].availability[0][0])
+  const [patientName, setPatientName] = useState('')
+  const [patientPhone, setPatientPhone] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const dateOptions = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date()
+    date.setDate(date.getDate() + index)
+    return { index, day: date.toLocaleDateString('en-US', { weekday: 'short' }), date: date.getDate(), month: date.toLocaleDateString('en-US', { month: 'short' }) }
+  })
+  const doctor = bookingDoctors.find((item) => item.id === selectedDoctor) ?? bookingDoctors[0]
+  const categoryDoctors = doctorCategory === 'all' ? bookingDoctors : bookingDoctors.filter((item) => item.category === doctorCategory)
+  const availableTimes = Array.from(new Set(categoryDoctors.flatMap((item) => item.availability[selectedDate] ?? [])))
+  const visibleDoctors = categoryDoctors.filter((item) => (item.availability[selectedDate] ?? []).includes(selectedTime))
+  const selectedDateLabel = dateOptions[selectedDate]
+
+  const chooseDoctor = (doctorId: string) => {
+    const nextDoctor = bookingDoctors.find((item) => item.id === doctorId) ?? bookingDoctors[0]
+    setSelectedDoctor(nextDoctor.id)
+    setSelectedTimeState(nextDoctor.availability[selectedDate]?.[0] ?? availableTimes[0] ?? '')
+  }
+
+  const chooseCategory = (category: string) => {
+    setDoctorCategory(category)
+    const nextDoctor = category === 'all' ? bookingDoctors[0] : bookingDoctors.find((item) => item.category === category) ?? bookingDoctors[0]
+    chooseDoctor(nextDoctor.id)
+  }
+
+  const chooseDate = (dateIndex: number) => {
+    const nextDoctor = categoryDoctors.find((item) => (item.availability[dateIndex] ?? []).length > 0) ?? bookingDoctors[0]
+    const nextTimes = nextDoctor.availability[dateIndex] ?? []
+    setSelectedDate(dateIndex)
+    setSelectedDoctor(nextDoctor.id)
+    setSelectedTimeState(nextTimes[0] ?? '')
+  }
+
+  const setSelectedTime = (time: string) => {
+    const nextDoctor = categoryDoctors.find((item) => (item.availability[selectedDate] ?? []).includes(time))
+    setSelectedTimeState(time)
+    if (nextDoctor) setSelectedDoctor(nextDoctor.id)
+  }
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSubmitted(true)
+  }
+
+  if (submitted) {
+    return <main className="booking-page"><BookingHeader /><section className="booking-success"><span className="success-icon"><Icon name="check" size={30} /></span><div className="eyebrow"><span className="eyebrow-dot" /> Serial reserved</div><h1>Your serial is <span>confirmed.</span></h1><p>We have saved your demo booking and will show the live queue when the visit begins.</p><div className="ticket-card"><div className="ticket-card__top"><div><small>YOUR SERIAL</small><strong>#12</strong></div><span className="live-pill"><i /> Confirmed</span></div><div className="ticket-card__doctor"><span className={`doctor-avatar doctor-avatar--${doctor.color}`}>{doctor.initials}</span><div><strong>{doctor.name}</strong><small>{doctor.specialty} · {doctor.categoryLabel}</small></div></div><div className="ticket-card__meta"><span><small>Date</small><strong>{selectedDateLabel.day}, {selectedDateLabel.date} {selectedDateLabel.month}</strong></span><span><small>Time</small><strong>{selectedTime}</strong></span><span><small>Estimated wait</small><strong>~10 minutes</strong></span></div></div><div className="booking-success__actions"><Link className="button button--primary" to="/patient">View live queue <Icon name="arrow" size={17} /></Link><button className="button button--ghost" onClick={() => setSubmitted(false)}>Book another serial</button></div></section></main>
+  }
+
+  return <main className="booking-page"><BookingHeader /><div className="container booking-layout"><section className="booking-main"><div className="booking-progress"><span className="is-active"><b>1</b> Choose doctor</span><i /><span className="is-active"><b>2</b> Pick a date</span><i /><span><b>3</b> Confirm</span></div><div className="booking-heading"><div className="eyebrow"><span className="eyebrow-dot" /> Patient booking</div><h1>Book your <span>serial.</span></h1><p>Choose a medical category, doctor, date, and consultation time. We will keep you updated as the queue moves.</p></div><div className="booking-section"><div className="booking-section__heading"><div><small>STEP 1</small><h2>Choose your doctor</h2></div><span className="booking-count">{visibleDoctors.length} available now</span></div><div className="doctor-categories">{[['all', 'All doctors'], ['medicine', 'Medicine'], ['specialist', 'Specialists']].map(([value, label]) => <button className={doctorCategory === value ? 'is-active' : ''} key={value} onClick={() => chooseCategory(value)} type="button">{label}</button>)}</div><div className="doctor-options">{visibleDoctors.length > 0 ? visibleDoctors.map((item) => <button className={`doctor-option ${selectedDoctor === item.id ? 'is-selected' : ''}`} key={item.id} onClick={() => chooseDoctor(item.id)} type="button"><span className={`doctor-avatar doctor-avatar--${item.color}`}>{item.initials}</span><span className="doctor-option__copy"><strong>{item.name}</strong><small>{item.specialty} · {item.categoryLabel}</small><em><Icon name="pin" size={12} /> {item.location}</em></span><span className="doctor-option__check"><Icon name="check" size={14} /></span></button>) : <div className="booking-empty">No doctors from this category are available at {selectedTime}. Choose another time.</div>}</div></div><div className="booking-section"><div className="booking-section__heading"><div><small>STEP 2</small><h2>Pick a date</h2></div><span className="booking-count">Next 7 days</span></div><div className="date-options">{dateOptions.map((item) => <button className={`date-option ${selectedDate === item.index ? 'is-selected' : ''}`} key={item.index} onClick={() => chooseDate(item.index)} type="button"><small>{item.day}</small><strong>{item.date}</strong><span>{item.month}</span></button>)}</div></div><div className="booking-section"><div className="booking-section__heading"><div><small>STEP 3</small><h2>Choose a time</h2></div><span className="booking-count">{availableTimes.length} slots today</span></div><div className="time-options">{availableTimes.map((time) => <button className={`time-option ${selectedTime === time ? 'is-selected' : ''}`} key={time} onClick={() => setSelectedTime(time)} type="button"><Icon name="clock" size={15} /> {time}</button>)}</div></div><div className="booking-section booking-patient"><div className="booking-section__heading"><div><small>STEP 4</small><h2>Patient details</h2></div><span className="booking-count">Secure & private</span></div><form className="patient-form" onSubmit={submit}><label>Patient name<input value={patientName} onChange={(event) => setPatientName(event.target.value)} placeholder="Enter full name" required /></label><label>Phone number<input value={patientPhone} onChange={(event) => setPatientPhone(event.target.value)} placeholder="+880 1XXX-XXXXXX" required /></label><button className="booking-submit" type="submit">Confirm serial <Icon name="arrow" size={17} /></button></form></div></section><aside className="booking-summary"><div className="summary-sticky"><div className="summary-top"><span className="eyebrow"><span className="eyebrow-dot" /> Your booking</span><Icon name="calendar" size={20} /></div><div className="summary-doctor"><span className={`doctor-avatar doctor-avatar--${doctor.color}`}>{doctor.initials}</span><div><strong>{doctor.name}</strong><small>{doctor.specialty} · {doctor.categoryLabel}</small></div></div><div className="summary-line"><span><Icon name="pin" size={15} /> Chamber</span><strong>{doctor.location}</strong></div><div className="summary-line"><span><Icon name="calendar" size={15} /> Date</span><strong>{selectedDateLabel.day}, {selectedDateLabel.date} {selectedDateLabel.month}</strong></div><div className="summary-line"><span><Icon name="clock" size={15} /> Time</span><strong>{selectedTime}</strong></div><div className="summary-serial"><small>Estimated serial</small><strong>#12</strong><span>Currently serving #08 · 3 patients ahead</span></div><div className="summary-note"><Icon name="message" size={15} /><span>We will send an SMS when your turn is getting close.</span></div></div></aside></div></main>
+}
+
+function BookingHeader() {
+  return <header className="booking-header"><div className="container booking-header__inner"><Link to="/" aria-label="SerialKoi home"><Mark /></Link><Link className="booking-close" to="/"><Icon name="close" size={19} /> Exit booking</Link></div></header>
+}
+
+type AuthMode = 'login' | 'signup'
+type DemoAccount = { name: string; identifier: string; password: string }
+
+function AuthPage({ initialMode = 'login' }: { initialMode?: AuthMode }) {
+  const navigate = useNavigate()
+  const [mode, setMode] = useState<AuthMode>(initialMode)
+  const [name, setName] = useState('')
+  const [identifier, setIdentifier] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode)
+    setMessage('')
+    setError('')
+  }
+
+  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setMessage('')
+    setError('')
+
+    if (mode === 'signup') {
+      if (password.length < 6) {
+        setError('Use at least 6 characters for your password.')
+        return
+      }
+      if (password !== confirmPassword) {
+        setError('Your passwords do not match.')
+        return
+      }
+      const account: DemoAccount = { name, identifier: identifier.trim(), password }
+      window.localStorage.setItem('serialkoi-demo-account', JSON.stringify(account))
+      setMessage('Your account is ready. You can now log in.')
+      setMode('login')
+      setPassword('')
+      setConfirmPassword('')
+      return
+    }
+
+    const storedAccount = window.localStorage.getItem('serialkoi-demo-account')
+    const account = storedAccount ? JSON.parse(storedAccount) as DemoAccount : null
+    if (account && (account.identifier !== identifier.trim() || account.password !== password)) {
+      setError('Those credentials do not match the saved demo account.')
+      return
+    }
+    window.localStorage.setItem('serialkoi-demo-session', 'active')
+    navigate('/patient')
+  }
+
+  return <main className="auth-page"><div className="auth-orb auth-orb--one" /><div className="auth-orb auth-orb--two" /><div className="auth-layout"><section className="auth-promo"><Link className="auth-brand" to="/"><Mark /></Link><div className="auth-promo__content"><div className="eyebrow"><span className="eyebrow-dot" /> Your calmer care day starts here</div><h1>Know your turn.<br /><span>Plan your visit.</span></h1><p>Join SerialKoi to book doctor serials, follow your live queue, and get notified before it is time to leave.</p><div className="auth-points"><span><i><Icon name="check" size={13} /></i>No app needed</span><span><i><Icon name="check" size={13} /></i>Live queue updates</span><span><i><Icon name="check" size={13} /></i>Friendly SMS reminders</span></div></div><div className="auth-promo__quote"><span>“</span><p>Healthcare feels easier when the waiting is clear.</p></div></section><section className="auth-panel"><Link className="auth-back" to="/"><Icon name="arrow" size={16} /> Back to home</Link><div className="auth-card"><div className="auth-card__header"><span className="auth-icon"><Icon name="shield" size={22} /></span><div><div className="eyebrow">SerialKoi account</div><h2>{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2></div></div><p className="auth-subtitle">{mode === 'login' ? 'Log in to keep your next visit on track.' : 'Set up your account in less than a minute.'}</p><div className="auth-tabs"><button className={mode === 'login' ? 'is-active' : ''} onClick={() => switchMode('login')} type="button">Log in</button><button className={mode === 'signup' ? 'is-active' : ''} onClick={() => switchMode('signup')} type="button">Sign up</button></div><form onSubmit={submit} className="auth-form">{mode === 'signup' && <label>Full name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Ayesha Rahman" required /></label>}<label>Phone or email<input value={identifier} onChange={(event) => setIdentifier(event.target.value)} placeholder="you@example.com" autoComplete="username" required /></label><label>Password<input value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required /></label>{mode === 'signup' && <label>Confirm password<input value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Repeat your password" type="password" autoComplete="new-password" required /></label>}{mode === 'login' && <div className="auth-form__meta"><label className="remember"><input type="checkbox" /> <span>Remember me</span></label><a href="#forgot">Forgot password?</a></div>}{error && <p className="auth-message auth-message--error">{error}</p>}{message && <p className="auth-message auth-message--success">{message}</p>}<button className="auth-submit" type="submit">{mode === 'login' ? 'Log in to SerialKoi' : 'Create SerialKoi account'}<Icon name="arrow" size={17} /></button></form><p className="auth-legal">By continuing, you agree to SerialKoi's <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</p></div></section></div></main>
+}
+
+function PatientHeader({ active }: { active: 'overview' | 'bookings' | 'doctors' }) {
+  return <header className="patient-header"><div className="container patient-header__inner"><Link to="/" aria-label="SerialKoi home"><Mark /></Link><nav><Link className={active === 'overview' ? 'is-active' : ''} to="/patient">Overview</Link><Link className={active === 'bookings' ? 'is-active' : ''} to="/patient/bookings">My bookings</Link><Link className={active === 'doctors' ? 'is-active' : ''} to="/patient/doctors">Find a doctor</Link></nav><div className="patient-header__actions"><button className="notification-button" aria-label="Notifications"><Icon name="bell" size={19} /><i /></button><div className="patient-profile"><span>AR</span><small>Ayesha Rahman</small></div><Link className="patient-logout" to="/">Log out</Link></div></div></header>
+}
+
+function PatientDashboard() {
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const filteredDoctors = bookingDoctors.filter((doctor) => {
+    const matchesCategory = category === 'all' || doctor.category === category
+    const searchText = `${doctor.name} ${doctor.specialty} ${doctor.categoryLabel}`.toLowerCase()
+    return matchesCategory && searchText.includes(search.toLowerCase())
+  })
+
+  return <main className="patient-dashboard"><PatientHeader active="overview" /><div className="container patient-content" id="overview"><div className="patient-welcome"><div><div className="eyebrow"><span className="eyebrow-dot" /> Patient dashboard</div><h1>Good morning, Ayesha <span>✦</span></h1><p>Keep your next visit simple. Everything you need is here.</p></div><Link className="button button--primary" to="/book">Book a serial <Icon name="arrow" size={17} /></Link></div><section className="patient-hero-card"><div className="patient-hero-card__copy"><span className="live-pill"><i /> Upcoming visit</span><h2>Your serial is <strong>#12</strong></h2><p>Dr. Farhana Rahman · Medicine Specialist</p><div className="patient-visit-meta"><span><Icon name="calendar" size={15} /> Today, Jun 18</span><span><Icon name="clock" size={15} /> 10:30 AM</span><span><Icon name="pin" size={15} /> Dhanmondi</span></div><div className="patient-hero-actions"><Link className="patient-light-button" to="/patient/queue">View live queue <Icon name="arrow" size={15} /></Link><Link className="patient-text-button" to="/patient/bookings">Manage booking</Link></div></div><div className="patient-queue-meter"><div className="queue-meter__ring"><strong>#08</strong><small>now serving</small></div><div><strong>3 patients ahead</strong><span>Estimated wait ~10 minutes</span><div className="patient-progress"><i /></div></div></div></section><section className="patient-quick-actions"><Link to="/book"><span><Icon name="calendar" size={21} /></span><strong>Book a serial</strong><small>Find a doctor and date</small></Link><Link to="/patient/doctors"><span><Icon name="search" size={21} /></span><strong>Find a doctor</strong><small>Search by specialty</small></Link><Link to="/patient/bookings"><span><Icon name="clock" size={21} /></span><strong>My bookings</strong><small>See your visit history</small></Link><a href="#support"><span><Icon name="message" size={21} /></span><strong>Get help</strong><small>We are here for you</small></a></section><div className="patient-columns"><section className="patient-panel" id="doctors"><div className="patient-panel__heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> Explore care</div><h2>Find another doctor</h2></div><Link to="/patient/doctors">View all <Icon name="arrow" size={15} /></Link></div><div className="doctor-search"><Icon name="search" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search doctors or specialties" /></div><div className="patient-filter-tabs"><button className={category === 'all' ? 'is-active' : ''} onClick={() => setCategory('all')}>All</button><button className={category === 'medicine' ? 'is-active' : ''} onClick={() => setCategory('medicine')}>Medicine</button><button className={category === 'specialist' ? 'is-active' : ''} onClick={() => setCategory('specialist')}>Specialists</button></div><div className="patient-doctor-list">{filteredDoctors.slice(0, 4).map((doctor) => <article key={doctor.id}><span className={`doctor-avatar doctor-avatar--${doctor.color}`}>{doctor.initials}</span><div><strong>{doctor.name}</strong><small>{doctor.specialty} · {doctor.categoryLabel}</small><span><Icon name="pin" size={11} /> {doctor.location}</span></div><Link to="/book" aria-label={`Book with ${doctor.name}`}><Icon name="arrow" size={16} /></Link></article>)}</div>{filteredDoctors.length === 0 && <div className="patient-empty">No doctors match that search yet.</div>}</section><section className="patient-panel" id="bookings"><div className="patient-panel__heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> Your activity</div><h2>Recent bookings</h2></div><Link to="/patient/bookings">See history <Icon name="arrow" size={15} /></Link></div><div className="booking-history"><article><span className="history-icon"><Icon name="calendar" size={17} /></span><div><strong>Dr. Farhana Rahman</strong><small>Medicine · Today, 10:30 AM</small></div><b className="history-status history-status--upcoming">Upcoming</b></article><article><span className="history-icon history-icon--purple"><Icon name="check" size={17} /></span><div><strong>Dr. Sadia Ahmed</strong><small>Child Specialist · May 24, 2025</small></div><b className="history-status">Completed</b></article><article><span className="history-icon history-icon--blue"><Icon name="check" size={17} /></span><div><strong>Dr. Nabila Karim</strong><small>Dermatology · Apr 12, 2025</small></div><b className="history-status">Completed</b></article></div><div className="patient-help-card" id="support"><span><Icon name="message" size={18} /></span><div><strong>Need to change a booking?</strong><small>Our support team is ready to help.</small></div><a href="mailto:help@serialkoi.com"><Icon name="arrow" size={15} /></a></div></section></div></div><nav className="patient-mobile-nav"><Link className="is-active" to="/patient"><Icon name="chart" size={19} /><small>Overview</small></Link><Link to="/patient/bookings"><Icon name="calendar" size={19} /><small>Bookings</small></Link><Link to="/book"><Icon name="spark" size={19} /><small>Book</small></Link><Link to="/patient/doctors"><Icon name="search" size={19} /><small>Doctors</small></Link><Link to="/"><Icon name="users" size={19} /><small>Profile</small></Link></nav></main>
+}
+
+function PatientBookingsPage() {
+  return <main className="patient-dashboard"><PatientHeader active="bookings" /><div className="container patient-subpage"><div className="patient-subpage__heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> Your visits</div><h1>My <span>bookings.</span></h1><p>Keep track of upcoming visits and your completed consultations.</p></div><Link className="button button--primary" to="/book">Book a serial <Icon name="arrow" size={17} /></Link></div><section className="patient-bookings-list"><div className="patient-list-heading"><h2>Upcoming</h2><span>1 visit</span></div><article className="patient-booking-card patient-booking-card--upcoming"><div className="booking-date-badge"><small>JUN</small><strong>18</strong><span>WED</span></div><div className="patient-booking-card__main"><span className="history-status history-status--upcoming">Upcoming</span><h3>Dr. Farhana Rahman</h3><p>Medicine Specialist · Dhanmondi Medical Centre</p><div><span><Icon name="clock" size={14} /> 10:30 AM</span><span><Icon name="pin" size={14} /> Dhanmondi</span><span><Icon name="users" size={14} /> Serial #12</span></div></div><div className="patient-booking-card__actions"><Link className="patient-light-button" to="/patient/queue">View queue <Icon name="arrow" size={15} /></Link><button className="patient-text-button">Manage</button></div></article><div className="patient-list-heading patient-list-heading--history"><h2>Past visits</h2><span>2 visits</span></div><article className="patient-booking-card"><div className="booking-date-badge booking-date-badge--muted"><small>MAY</small><strong>24</strong><span>SAT</span></div><div className="patient-booking-card__main"><span className="history-status">Completed</span><h3>Dr. Sadia Ahmed</h3><p>Child Specialist · Uttara Care Hospital</p><div><span><Icon name="clock" size={14} /> 11:00 AM</span><span><Icon name="check" size={14} /> Consultation completed</span></div></div><Link className="patient-booking-card__arrow" to="/book"><Icon name="arrow" size={17} /></Link></article><article className="patient-booking-card"><div className="booking-date-badge booking-date-badge--muted"><small>APR</small><strong>12</strong><span>SAT</span></div><div className="patient-booking-card__main"><span className="history-status">Completed</span><h3>Dr. Nabila Karim</h3><p>Dermatology · Gulshan Skin Clinic</p><div><span><Icon name="clock" size={14} /> 02:30 PM</span><span><Icon name="check" size={14} /> Consultation completed</span></div></div><Link className="patient-booking-card__arrow" to="/book"><Icon name="arrow" size={17} /></Link></article></section></div><PatientMobileNav active="bookings" /></main>
+}
+
+function PatientDoctorsPage() {
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const filteredDoctors = bookingDoctors.filter((doctor) => {
+    const matchesCategory = category === 'all' || doctor.category === category
+    const searchText = `${doctor.name} ${doctor.specialty} ${doctor.categoryLabel}`.toLowerCase()
+    return matchesCategory && searchText.includes(search.toLowerCase())
+  })
+  return <main className="patient-dashboard"><PatientHeader active="doctors" /><div className="container patient-subpage"><div className="patient-subpage__heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> Explore care</div><h1>Find your <span>doctor.</span></h1><p>Search by name, medical field, or specialty to find the right chamber.</p></div><Link className="button button--ghost" to="/patient">Back to overview</Link></div><section className="patient-doctors-page"><div className="doctor-search"><Icon name="search" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search doctors, skin, heart, bone..." /></div><div className="patient-filter-tabs"><button className={category === 'all' ? 'is-active' : ''} onClick={() => setCategory('all')}>All doctors</button><button className={category === 'medicine' ? 'is-active' : ''} onClick={() => setCategory('medicine')}>Medicine</button><button className={category === 'specialist' ? 'is-active' : ''} onClick={() => setCategory('specialist')}>Specialists</button></div><div className="patient-doctors-grid">{filteredDoctors.map((doctor) => <article className="patient-doctor-large" key={doctor.id}><div className="patient-doctor-large__top"><span className={`doctor-avatar doctor-avatar--${doctor.color}`}>{doctor.initials}</span><span className="doctor-available"><i /> Available this week</span></div><h3>{doctor.name}</h3><strong>{doctor.specialty}</strong><small>{doctor.categoryLabel} · {doctor.location}</small><div className="patient-doctor-large__bottom"><span><Icon name="clock" size={13} /> {Object.values(doctor.availability).flat().length} time slots</span><Link to="/book">Book serial <Icon name="arrow" size={14} /></Link></div></article>)}</div>{filteredDoctors.length === 0 && <div className="patient-empty">No doctors match that search yet.</div>}</section></div><PatientMobileNav active="doctors" /></main>
+}
+
+function PatientQueuePage() {
+  return <main className="patient-dashboard"><PatientHeader active="overview" /><div className="container patient-subpage patient-queue-page"><Link className="patient-back-link" to="/patient"><Icon name="arrow" size={15} /> Back to overview</Link><div className="queue-page-heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> Live queue</div><h1>Dr. Farhana <span>Rahman.</span></h1><p>Medicine Specialist · Dhanmondi Medical Centre</p></div><span className="live-pill"><i /> Queue is live</span></div><section className="queue-page-card"><div className="queue-page-number"><small>YOUR SERIAL</small><strong>#12</strong><span>Today, Jun 18 · 10:30 AM</span></div><div className="queue-page-status"><div className="queue-meter__ring"><strong>#08</strong><small>now serving</small></div><div><h2>3 patients ahead</h2><p>Estimated wait is approximately <strong>10 minutes</strong>.</p><div className="patient-progress"><i /></div><small>Queue is moving normally</small></div></div></section><div className="queue-page-grid"><section className="patient-panel"><div className="patient-panel__heading"><div><div className="eyebrow"><span className="eyebrow-dot" /> Queue ahead</div><h2>Patients before you</h2></div><span className="booking-count">Live updates</span></div><div className="queue-patients"><span><b>#09</b><i>RH</i><strong>Rahim Hossain</strong><small>Waiting</small></span><span><b>#10</b><i>NK</i><strong>Nusrat Karim</strong><small>Waiting</small></span><span><b>#11</b><i>MA</i><strong>Mahmud Alam</strong><small>Waiting</small></span><span className="is-you"><b>#12</b><i>AR</i><strong>You</strong><small>Up next</small></span></div></section><section className="patient-panel queue-reminder"><span><Icon name="message" size={20} /></span><h2>We'll remind you</h2><p>You will receive an SMS when your turn is getting close. You can stay home until then.</p><Link to="/patient/bookings">Manage this booking <Icon name="arrow" size={15} /></Link></section></div></div><PatientMobileNav active="overview" /></main>
+}
+
+function PatientMobileNav({ active }: { active: 'overview' | 'bookings' | 'doctors' }) {
+  return <nav className="patient-mobile-nav"><Link className={active === 'overview' ? 'is-active' : ''} to="/patient"><Icon name="chart" size={19} /><small>Overview</small></Link><Link className={active === 'bookings' ? 'is-active' : ''} to="/patient/bookings"><Icon name="calendar" size={19} /><small>Bookings</small></Link><Link to="/book"><Icon name="spark" size={19} /><small>Book</small></Link><Link className={active === 'doctors' ? 'is-active' : ''} to="/patient/doctors"><Icon name="search" size={19} /><small>Doctors</small></Link><Link to="/"><Icon name="users" size={19} /><small>Profile</small></Link></nav>
+}
+
+function HomePage() { return <div className="landing-page"><Header /><main><Hero /><BenefitsBar /><HowItWorks /><Chambers /><Features /><BenefitsStrip /><FinalCta /></main><Footer /></div> }
+function AreaPlaceholder({ title }: { title: string }) { return <main className="shell"><p className="eyebrow">SerialKoi</p><h1>{title}</h1><p className="intro">This area is scaffolded and ready for implementation.</p><Link to="/">Back to home</Link></main> }
+export function App() { return <Routes><Route path="/" element={<HomePage />} /><Route path="/book" element={<BookingPage />} /><Route path="/chambers" element={<ChambersPage />} /><Route path="/login" element={<AuthPage />} /><Route path="/signup" element={<AuthPage initialMode="signup" />} /><Route path="/patient" element={<PatientDashboard />} /><Route path="/patient/bookings" element={<PatientBookingsPage />} /><Route path="/patient/doctors" element={<PatientDoctorsPage />} /><Route path="/patient/queue" element={<PatientQueuePage />} /><Route path="/assistant" element={<AreaPlaceholder title="Assistant console" />} /><Route path="/owner" element={<AreaPlaceholder title="Owner panel" />} /><Route path="*" element={<AreaPlaceholder title="Page not found" />} /></Routes> }
