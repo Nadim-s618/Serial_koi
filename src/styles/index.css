@@ -211,6 +211,41 @@
   .chamber-workspace-sidebar .side-links button,.chamber-workspace-main .dash-title > button,.chamber-workspace-main .dash-actions button,.chamber-add-form button,.chamber-settings-form button,.chamber-workspace-main .dash-stats > span,.chamber-live-table .table-row,.chamber-row-action button,.chamber-schedule-list > div,.report-cards article,.chamber-toggle { transition: none; }
 }
 
+.patient-text-button--danger { color: #bd5c5c; }
+.patient-booking-card__actions .patient-text-button--danger { color: #bd5c5c; }
+.patient-text-button--danger:hover { color: #963f3f; text-decoration: underline; }
+.cancel-booking-confirm { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; color: #9a5555; font-size: 9px; }
+.cancel-booking-confirm button { padding: 4px 7px; border: 1px solid #e6caca; border-radius: 5px; font-size: 9px; font-weight: 700; cursor: pointer; }
+.cancel-booking-confirm__yes { color: #fff; background: #bd5c5c; }
+.cancel-booking-confirm__no { color: #9a5555; background: #fff; }
+.history-status--cancelled { color: #bd5c5c; }
+.history-icon--cancelled { color: #bd5c5c; background: #fff0ee; }
+.patient-booking-card--cancelled { border-color: #ead3d3; box-shadow: none; }
+.patient-queue-meter--cancelled .queue-meter__ring { border-color: rgba(255,255,255,.24); }
+.patient-queue-meter--cancelled .queue-meter__ring strong { color: rgba(255,255,255,.7); }
+.patient-notifications { position: relative; }
+.patient-notification-panel { position: absolute; z-index: 30; top: calc(100% + 14px); right: 0; width: 320px; padding: 16px; border: 1px solid #dcecef; border-radius: 12px; background: #fff; box-shadow: 0 16px 38px rgba(7,83,107,.16); }
+.patient-notification-panel:before { position: absolute; top: -6px; right: 14px; width: 11px; height: 11px; border-top: 1px solid #dcecef; border-left: 1px solid #dcecef; background: #fff; content: ''; transform: rotate(45deg); }
+.patient-notification-panel__heading { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid #edf3f4; background: #fff; }
+.patient-notification-panel__heading > div { display: grid; gap: 4px; }
+.patient-notification-panel__heading strong { color: var(--navy); font: 700 13px Manrope; }
+.patient-notification-panel__heading small { color: var(--muted); font-size: 9px; }
+.patient-notification-panel__heading > button { display: grid; place-items: center; width: 25px; height: 25px; border: 0; border-radius: 50%; color: #7d969e; background: #f2f8f9; cursor: pointer; }
+.patient-notification-list { display: grid; gap: 10px; padding: 13px 0; }
+.patient-notification-list article { display: grid; grid-template-columns: 30px 1fr; gap: 9px; align-items: start; }
+.patient-notification-list article > span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--teal); background: #e9fbf5; }
+.patient-notification-list article > div { display: grid; gap: 3px; }
+.patient-notification-list article strong { color: var(--navy); font: 700 10px Manrope; }
+.patient-notification-list article p { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.patient-notification-list article small { color: #9aadb3; font-size: 8px; }
+.patient-notification-read { width: 100%; padding: 9px; border: 1px solid #cde5e7; border-radius: 7px; color: var(--teal); background: #fff; font-size: 9px; font-weight: 800; cursor: pointer; }
+.patient-notification-read:hover { border-color: var(--aqua); background: #e9fbf5; }
+
+@media (max-width: 480px) {
+  .patient-booking-card__actions { display: grid; justify-items: start; gap: 6px; }
+  .patient-notification-panel { right: -45px; width: min(320px, calc(100vw - 28px)); }
+}
+
 .chamber-form-card select,.chamber-form-card textarea { width: 100%; border: 1px solid #d8e9ed; border-radius: 8px; outline: none; color: var(--ink); background: #fbfefe; font: 500 12px 'DM Sans'; }
 .chamber-form-card select { height: 44px; padding: 0 12px; }
 .chamber-form-card textarea { min-height: 78px; padding: 11px 12px; resize: vertical; }
